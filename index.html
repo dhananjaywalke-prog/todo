@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TodoFlow — Productivity Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ SIDEBAR ============ -->
+  <nav id="sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-icon">&#9889;</span>
+      <span class="brand-text">TodoFlow</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" data-view="dashboard" class="nav-link active">
+        <span class="nav-icon">&#9632;</span> Dashboard
+      </a></li>
+      <li><a href="#" data-view="todos" class="nav-link">
+        <span class="nav-icon">&#9776;</span> All Todos
+      </a></li>
+      <li><a href="#" data-view="funnel" class="nav-link">
+        <span class="nav-icon">&#9662;</span> Daily Planner
+      </a></li>
+      <li><a href="#" data-view="calendar" class="nav-link">
+        <span class="nav-icon">&#128197;</span> Calendar
+      </a></li>
+      <li><a href="#" data-view="masters" class="nav-link">
+        <span class="nav-icon">&#9881;</span> Manage Lists
+      </a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="#" id="settingsBtn" class="nav-link">
+        <span class="nav-icon">&#9881;</span> Settings
+      </a>
+    </div>
+  </nav>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main id="mainContent">
+
+    <!-- Top Bar -->
+    <header id="topBar">
+      <button id="menuToggle" class="menu-toggle">&#9776;</button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="top-actions">
+        <button id="addTodoBtn" class="btn btn-primary">+ New Todo</button>
+        <button id="syncBtn" class="btn btn-ghost" title="Sync with Google Sheet">&#8635; Sync</button>
+      </div>
+    </header>
+
+    <!-- ======== DASHBOARD VIEW ======== -->
+    <section id="view-dashboard" class="view active">
+      <div class="stats-grid">
+        <div class="stat-card stat-todo">
+          <div class="stat-number" id="statTodo">0</div>
+          <div class="stat-label">To Do</div>
+        </div>
+        <div class="stat-card stat-priority">
+          <div class="stat-number" id="statPriority">0</div>
+          <div class="stat-label">Priority</div>
+        </div>
+        <div class="stat-card stat-followup">
+          <div class="stat-number" id="statFollowup">0</div>
+          <div class="stat-label">Follow Up</div>
+        </div>
+        <div class="stat-card stat-hold">
+          <div class="stat-number" id="statHold">0</div>
+          <div class="stat-label">On Hold</div>
+        </div>
+        <div class="stat-card stat-complete">
+          <div class="stat-number" id="statComplete">0</div>
+          <div class="stat-label">Complete</div>
+        </div>
+        <div class="stat-card stat-overdue">
+          <div class="stat-number" id="statOverdue">0</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+      </div>
+
+      <div class="dashboard-sections">
+        <div class="dash-section">
+          <h3>&#128308; Overdue Tasks</h3>
+          <div id="overdueTasks" class="task-list-mini"></div>
+        </div>
+        <div class="dash-section">
+          <h3>&#128680; Today's Priority</h3>
+          <div id="todayPriority" class="task-list-mini"></div>
+        </div>
+        <div class="dash-section">
+          <h3>&#128197; Due This Week</h3>
+          <div id="dueThisWeek" class="task-list-mini"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== ALL TODOS VIEW ======== -->
+    <section id="view-todos" class="view">
+      <div class="filters-bar">
+        <select id="filterClient" class="filter-select">
+          <option value="">All Clients</option>
+        </select>
+        <select id="filterTask" class="filter-select">
+          <option value="">All Tasks</option>
+        </select>
+        <select id="filterStatus" class="filter-select">
+          <option value="">All Statuses</option>
+        </select>
+        <select id="filterAssigned" class="filter-select">
+          <option value="">All Assigned</option>
+        </select>
+        <input type="text" id="filterSearch" class="filter-search" placeholder="Search notes...">
+      </div>
+      <div class="todo-table-wrap">
+        <table id="todoTable" class="todo-table">
+          <thead>
+            <tr>
+              <th class="sortable" data-sort="client">Client</th>
+              <th class="sortable" data-sort="task">Task</th>
+              <th class="sortable" data-sort="status">Status</th>
+              <th class="sortable" data-sort="dueDate">Due Date</th>
+              <th>Assigned To</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="todoTableBody"></tbody>
+        </table>
+        <div id="noTodos" class="empty-state" style="display:none;">
+          <p>No todos yet. Click <strong>+ New Todo</strong> to get started.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== DAILY PLANNER (FUNNEL) VIEW ======== -->
+    <section id="view-funnel" class="view">
+      <div class="funnel-container">
+        <!-- Progress indicator -->
+        <div class="funnel-progress">
+          <div class="funnel-step-indicator" data-step="1">
+            <div class="step-circle active">1</div>
+            <div class="step-label">Delegate</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="funnel-step-indicator" data-step="2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Plan Tomorrow</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="funnel-step-indicator" data-step="3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Ready Check</div>
+          </div>
+          <div class="step-connector"></div>
+          <div class="funnel-step-indicator" data-step="4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Final Plan</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Delegate -->
+        <div id="funnel-step-1" class="funnel-step active">
+          <div class="funnel-header">
+            <h2>Step 1: Can any of these be delegated?</h2>
+            <p>Check the tasks you can hand off to someone else. You'll follow up until they're done.</p>
+          </div>
+          <div id="funnelDelegateList" class="funnel-task-list"></div>
+          <div class="funnel-actions">
+            <button class="btn btn-secondary" id="funnelSkip1">Skip</button>
+            <button class="btn btn-primary" id="funnelNext1">Next: Plan Tomorrow &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Plan Tomorrow -->
+        <div id="funnel-step-2" class="funnel-step">
+          <div class="funnel-header">
+            <h2>Step 2: What can you tackle tomorrow?</h2>
+            <p>Select the tasks you want on your plate for tomorrow.</p>
+          </div>
+          <div id="funnelTomorrowList" class="funnel-task-list"></div>
+          <div class="funnel-actions">
+            <button class="btn btn-secondary" id="funnelBack2">&larr; Back</button>
+            <button class="btn btn-primary" id="funnelNext2">Next: Ready Check &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Ready Check -->
+        <div id="funnel-step-3" class="funnel-step">
+          <div class="funnel-header">
+            <h2>Step 3: Do you have everything you need?</h2>
+            <p>For each planned task, confirm you have all info. If not, note what's missing.</p>
+          </div>
+          <div id="funnelReadyList" class="funnel-task-list"></div>
+          <div class="funnel-actions">
+            <button class="btn btn-secondary" id="funnelBack3">&larr; Back</button>
+            <button class="btn btn-primary" id="funnelNext3">Finalize Plan &rarr;</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Final Plan -->
+        <div id="funnel-step-4" class="funnel-step">
+          <div class="funnel-header">
+            <h2>Your Plan for Tomorrow</h2>
+            <p>Here's your prioritized action plan. Drag to reorder if needed.</p>
+          </div>
+          <div class="final-plan-sections">
+            <div class="plan-section">
+              <h3 class="plan-section-title priority-title">&#128308; Priority — Ready to Go</h3>
+              <div id="planPriority" class="plan-list"></div>
+            </div>
+            <div class="plan-section">
+              <h3 class="plan-section-title info-title">&#128992; Needs Info — Request These</h3>
+              <div id="planNeedsInfo" class="plan-list"></div>
+            </div>
+            <div class="plan-section">
+              <h3 class="plan-section-title delegated-title">&#128309; Delegated — Follow Up</h3>
+              <div id="planDelegated" class="plan-list"></div>
+            </div>
+          </div>
+          <div class="funnel-actions">
+            <button class="btn btn-secondary" id="funnelBack4">&larr; Back</button>
+            <button class="btn btn-primary" id="funnelSave">Save Plan &amp; Update Statuses</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== CALENDAR VIEW ======== -->
+    <section id="view-calendar" class="view">
+      <div class="calendar-controls">
+        <button id="calPrev" class="btn btn-ghost">&larr;</button>
+        <select id="calViewType" class="filter-select">
+          <option value="week">Weekly</option>
+          <option value="month" selected>Monthly</option>
+          <option value="year">Yearly</option>
+        </select>
+        <span id="calTitle" class="cal-title">January 2026</span>
+        <button id="calNext" class="btn btn-ghost">&rarr;</button>
+        <button id="calToday" class="btn btn-ghost">Today</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+    </section>
+
+    <!-- ======== MANAGE LISTS VIEW ======== -->
+    <section id="view-masters" class="view">
+      <div class="masters-tabs">
+        <button class="master-tab active" data-master="clients">Clients</button>
+        <button class="master-tab" data-master="tasks">Tasks</button>
+      </div>
+      <div class="master-content">
+        <div id="master-clients" class="master-panel active">
+          <div class="master-add">
+            <input type="text" id="newClientName" placeholder="New client name..." class="master-input">
+            <button id="addClientBtn" class="btn btn-primary">Add Client</button>
+          </div>
+          <div id="clientsList" class="master-list"></div>
+        </div>
+        <div id="master-tasks" class="master-panel">
+          <div class="master-add">
+            <input type="text" id="newTaskName" placeholder="New task name..." class="master-input">
+            <button id="addTaskBtn" class="btn btn-primary">Add Task</button>
+          </div>
+          <div id="tasksList" class="master-list"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ ADD/EDIT TODO MODAL ============ -->
+  <div id="todoModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">New Todo</h2>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <form id="todoForm" class="modal-body">
+        <input type="hidden" id="todoId">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="todoClient">Client</label>
+            <select id="todoClient" required></select>
+          </div>
+          <div class="form-group">
+            <label for="todoTask">Task</label>
+            <select id="todoTask" required></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="todoStatus">Status</label>
+            <select id="todoStatus"></select>
+          </div>
+          <div class="form-group">
+            <label for="todoDueDate">Due Date</label>
+            <input type="date" id="todoDueDate">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="todoAssignedTo">Assigned To</label>
+            <input type="text" id="todoAssignedTo" placeholder="Who is this for?">
+          </div>
+          <div class="form-group">
+            <label for="todoDelegatedTo">Delegated To</label>
+            <input type="text" id="todoDelegatedTo" placeholder="Delegated to...">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="todoRecurring">Recurring</label>
+            <select id="todoRecurring">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+          <div class="form-group" id="recurringIntervalGroup" style="display:none;">
+            <label for="todoRecurringInterval">Repeat Every</label>
+            <select id="todoRecurringInterval">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label for="todoNotes">Notes</label>
+          <textarea id="todoNotes" rows="3" placeholder="Any additional details..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSave">Save Todo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ DELEGATE MODAL ============ -->
+  <div id="delegateModal" class="modal-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>Delegate Task</h2>
+        <button class="modal-close" id="delegateModalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="delegateTaskInfo"></p>
+        <div class="form-group">
+          <label for="delegateTo">Delegate to:</label>
+          <input type="text" id="delegateTo" placeholder="Person name...">
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="delegateCancel">Cancel</button>
+          <button class="btn btn-primary" id="delegateConfirm">Delegate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ INFO NEEDED MODAL ============ -->
+  <div id="infoModal" class="modal-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2>What info is needed?</h2>
+        <button class="modal-close" id="infoModalClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="infoTaskInfo"></p>
+        <div class="form-group">
+          <label for="infoNeeded">Missing information:</label>
+          <textarea id="infoNeeded" rows="3" placeholder="Describe what info you need..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="infoCancel">Cancel</button>
+          <button class="btn btn-primary" id="infoConfirm">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SETTINGS MODAL ============ -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="modal-close" id="settingsClose">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group full-width">
+          <label for="sheetUrl">Google Apps Script Web App URL</label>
+          <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          <small class="form-hint">Deploy your Apps Script as a web app and paste the URL here. See setup guide for details.</small>
+        </div>
+        <div class="form-group full-width">
+          <label>Connection Status</label>
+          <div id="connectionStatus" class="connection-status disconnected">
+            <span class="status-dot"></span>
+            <span class="status-text">Not connected</span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="settingsCancel">Cancel</button>
+          <button class="btn btn-ghost" id="testConnection">Test Connection</button>
+          <button class="btn btn-primary" id="settingsSave">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TOAST NOTIFICATIONS ============ -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ============ LOADING OVERLAY ============ -->
+  <div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="spinner"></div>
+    <p>Syncing with Google Sheets...</p>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
